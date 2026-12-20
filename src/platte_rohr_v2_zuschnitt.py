@@ -1,6 +1,6 @@
 """Zuschnitte (DXF) und Gesamtansicht (DXF) für platte_rohr_v2.
 
-Zuschnitte 1:1 in mm, Ebene CUT = Schnittkontur, Ebene NOTE = Beschriftung.
+Zuschnitte 1:1 in mm, Ebene CUT = Schnittkontur, Ebene NOTE = Beschriftung (ungarisch).
 Rohr-Abwicklungen auf dem mittleren Durchmesser (Blechmitte), ohne Schweissnaht-Zugabe.
 """
 import math
@@ -53,21 +53,21 @@ def zuschnitte():
     x = 0.0
     # 1 Platte
     p = bd.Pos(x + W / 2, H / 2) * platte()
-    cut.append(p); notes.append(label(f"1  PLATTE {W:.0f}x{H:.0f} t={WALL:.0f}, 4x D{WALL_HOLE_D:.0f}  1 STK", x, H + 20))
+    cut.append(p); notes.append(label(f"1  LEMEZ {W:.0f}x{H:.0f} t={WALL:.0f}, 4x D{WALL_HOLE_D:.0f}  1 DB", x, H + 20))
     x += W + GAP
     # 2 Deckel
     d = bd.Pos(x + OD / 2, OD / 2) * deckel()
-    cut.append(d); notes.append(label(f"2  DECKEL D{OD:.0f}/D{CAP_HOLE:.0f}  1 STK", x, OD + 20))
+    cut.append(d); notes.append(label(f"2  FEDÉL D{OD:.0f}/D{CAP_HOLE:.0f}  1 DB", x, OD + 20))
     x += OD + GAP
     # 3 Rohr-Abwicklung
     f, c = abwicklung_rohr()
     cut.append(bd.Pos(x, 0) * f)
-    notes.append(label(f"3  ROHR D{OD:.0f}x{WALL:.0f} ABWICKLUNG {c:.1f} (MITTE)", x, AXIS_L + (OD - WALL) / 2 + 20))
+    notes.append(label(f"3  CSŐ D{OD:.0f}x{WALL:.0f} TERÍTÉK {c:.1f} (KÖZÉPVONAL)  1 DB", x, AXIS_L + (OD - WALL) / 2 + 20))
     x += c + GAP
     # 4 Innenrohr-Abwicklung
     r, c2 = abwicklung_innenrohr()
     cut.append(bd.Pos(x, 0) * r)
-    notes.append(label(f"4  INNENROHR D{CAP_HOLE:.0f}x{WALL:.0f}  {c2:.1f}x{STUB_IN + STUB_L:.0f}", x, STUB_IN + STUB_L + 20))
+    notes.append(label(f"4  BELSŐ CSŐ D{CAP_HOLE:.0f}x{WALL:.0f} TERÍTÉK {c2:.1f}x{STUB_IN + STUB_L:.0f}  1 DB", x, STUB_IN + STUB_L + 20))
     out = bd.Compound(cut, label="CUT")
     txt = bd.Compound(notes, label="NOTE")
     return bd.Compound(children=[out, txt], label="zuschnitte")
@@ -84,9 +84,9 @@ def gesamtansicht():
     s = platte_rohr_v2().shape
     vis, hid, notes = [], [], []
     for (origin, up, shift, name) in [
-        ((0, -2000, 0), (0, 0, 1), (0, 0, 0), "VORDERANSICHT"),
-        ((2000, 0, 0), (0, 0, 1), (-520, 0, 0), "SEITENANSICHT"),
-        ((1000, -1000, 800), (0, 0, 1), (560, 0, 0), "ISOMETRIE"),
+        ((0, -2000, 0), (0, 0, 1), (0, 0, 0), "ELÖLNÉZET"),
+        ((2000, 0, 0), (0, 0, 1), (-520, 0, 0), "OLDALNÉZET"),
+        ((1000, -1000, 800), (0, 0, 1), (560, 0, 0), "IZOMETRIA"),
     ]:
         v, h = _view(s, origin, up, shift)
         vis += v; hid += h
