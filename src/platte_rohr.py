@@ -9,7 +9,9 @@ import build123d as bd
 from cad import model
 
 W, H, T = 300.0, 460.0, 2.0  # Höhe vergrössert, damit das Rohr ganz in die Platte passt
-MARGIN_BOTTOM = 20.0  # Abstand tiefster Rohrpunkt bis Plattenunterkante
+MARGIN_BOTTOM = 20.0  # urspruenglicher Abstand tiefster Rohrpunkt bis Plattenunterkante
+SHIFT_DOWN = 20.0  # Rohr 20 mm nach unten verschoben
+SHIFT_AXIS = 30.0  # Rohr 30 mm entlang der Achse durch die Platte; Ueberstand hinten bündig abgeschnitten
 ID, WALL, L = 201.0, 2.0, 280.0
 OD = ID + 2 * WALL  # 205 mm
 ANGLE = 45.0
@@ -20,7 +22,7 @@ def _z_off():
     # tiefster Punkt des Rohrs relativ zur Achse am Plattenschnitt
     a = math.radians(ANGLE)
     low = L * math.sin(a) + OD / 2 * math.cos(a)
-    return -H / 2 + MARGIN_BOTTOM + low
+    return -H / 2 + MARGIN_BOTTOM + low - SHIFT_DOWN
 
 
 def placed(solid):
@@ -28,8 +30,11 @@ def placed(solid):
     return bd.Pos(0, -T / 2, Z_OFF) * bd.Rot(-(90 + ANGLE), 0, 0) * solid
 
 
+L_END = L - SHIFT_AXIS  # Rohrende entlang der Achse ab Plattenrückseite
+
+
 def tube_solid(r, extra=80.0):
-    return bd.Pos(0, 0, (L - extra) / 2) * bd.Cylinder(r, L + extra)
+    return bd.Pos(0, 0, (L_END - extra) / 2) * bd.Cylinder(r, L_END + extra)
 
 
 Z_OFF = _z_off()
@@ -43,13 +48,13 @@ def platte_rohr():
     plate = bd.Box(W, T, H) - outer
     rohr = outer - inner
     # Deckel (2 mm) am unteren Rohrende, innerhalb der 280 mm, mit Bohrung
-    deckel = placed(bd.Pos(0, 0, L - WALL / 2) * (bd.Cylinder(OD / 2, WALL) - bd.Cylinder(CAP_HOLE / 2, WALL)))
+    deckel = placed(bd.Pos(0, 0, L_END - WALL / 2) * (bd.Cylinder(OD / 2, WALL) - bd.Cylinder(CAP_HOLE / 2, WALL)))
     part = (plate + rohr) - inner + deckel
     part.label = "platte_rohr"
     part.color = "#8a9199"
     assert len(part.solids()) == 1
     bb = part.bounding_box()
-    assert abs(bb.size.X - W) < 0.01 and abs(bb.size.Z - H) < 0.01 and abs(bb.min.Z + H / 2) < 0.01
+    assert abs(bb.size.X - W) < 0.01 and abs(bb.size.Z - H) < 0.01 and bb.min.Y > -T / 2 - 0.01
     return part
 
 
