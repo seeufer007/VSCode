@@ -1,0 +1,47 @@
+"""Neues Konzept: Platte 300 x 400 x 2 mm, Rohr 300 mm mit 45°-Schnitt oben.
+
+- Rohr innen Ø201, Wand 2 mm (aussen Ø205), aus 300 mm Rohr: die lange Seite
+  bleibt 300 mm, der 45°-Schnitt ergibt eine ovale Fläche.
+- Die ovale Schnittfläche sitzt mittig auf der Plattenvorderseite (verschweisst).
+- Die Platte ist entlang der Rohrinnenkante oval ausgeschnitten.
+- Unteres Rohrende mit 2-mm-Deckel verschlossen, Bohrung Ø150 mittig.
+"""
+import math
+import build123d as bd
+from cad import model
+
+W, H, T = 300.0, 400.0, 2.0
+ID, WALL = 201.0, 2.0
+OD = ID + 2 * WALL
+TUBE_LONG = 300.0          # Rohrlänge an der langen Seite
+ANGLE = 45.0
+CAP_HOLE = 150.0
+R = OD / 2
+AXIS_L = TUBE_LONG - R * math.tan(math.radians(ANGLE))  # Achslänge ab Ovalmitte
+
+
+def placed(solid):
+    # Ursprung: Plattenmitte auf der Vorderseite; lokale +Z: nach vorn und 45° nach unten
+    return bd.Pos(0, T / 2, 0) * bd.Rot(-(90 + ANGLE), 0, 0) * solid
+
+
+def cyl(r, z0, z1):
+    return bd.Pos(0, 0, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
+
+
+@model
+def platte_rohr_v2():
+    front = bd.Pos(0, 500 + T / 2, 0) * bd.Box(1000, 1000, 1000)  # y >= Vorderseite
+    bore = placed(cyl(ID / 2, -400, AXIS_L + 1))
+    rohr = (placed(cyl(R, -400, AXIS_L)) & front) - bore
+    deckel = placed(cyl(R, AXIS_L - WALL, AXIS_L) - cyl(CAP_HOLE / 2, AXIS_L - WALL, AXIS_L))
+    platte = bd.Box(W, T, H) - bore
+    part = platte + rohr + deckel
+    part.label = "platte_rohr_v2"
+    part.color = "#8a9199"
+    assert len(part.solids()) == 1
+    return part
+
+
+if __name__ == "__main__":
+    platte_rohr_v2()
