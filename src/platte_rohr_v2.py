@@ -5,9 +5,9 @@
 - Die ovale Schnittfläche sitzt mittig auf der Plattenvorderseite (verschweisst).
 - Die Platte ist entlang der Rohrinnenkante oval ausgeschnitten.
 - Stutzen um 250 mm ins grosse Rohr verlängert.
-- Stutzen 100 mm (aussen Ø150, Wand 2) im Deckelloch, ab Deckelinnenseite nach aussen.
+- Stutzen 100 mm (innen Ø150, aussen Ø154, Wand 2) im Deckelloch, ab Deckelinnenseite nach aussen.
 - 4 Bohrungen Ø6 für Wandbefestigung, 20 mm von beiden Kanten.
-- Unteres Rohrende mit 2-mm-Deckel verschlossen, Bohrung Ø150 mittig.
+- Unteres Rohrende mit 2-mm-Deckel verschlossen, Bohrung Ø154 mittig.
 """
 import math
 import build123d as bd
@@ -18,7 +18,8 @@ ID, WALL = 201.0, 2.0
 OD = ID + 2 * WALL
 TUBE_LONG = 300.0          # Rohrlänge an der langen Seite
 ANGLE = 45.0
-CAP_HOLE = 150.0
+CAP_HOLE = 154.0           # Deckelloch = Aussendurchmesser Innenrohr
+STUB_ID = CAP_HOLE - 2 * WALL  # Innenrohr innen 150 mm
 WALL_HOLE_D = 6.0          # 4 Bohrungen für Wandbefestigung
 WALL_HOLE_EDGE = 20.0      # Abstand Bohrungsmitte zu beiden Plattenkanten
 WALL_HOLES = [(sx * (W / 2 - WALL_HOLE_EDGE), sz * (H / 2 - WALL_HOLE_EDGE)) for sx in (-1, 1) for sz in (-1, 1)]
