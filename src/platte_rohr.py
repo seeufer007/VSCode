@@ -1,13 +1,14 @@
 """Stahlplatte 300 x 400 x 2 mm mit 45°-Rohr, einseitig bündig abgeschnitten und verbunden.
 
-Annahmen: Rohr Ø60 x 2 mm, mittig; 280 mm = Achslänge ab Plattenrückseite.
+Annahmen: Rohr innen Ø201, Wand 2 mm (aussen Ø205), mittig; 280 mm = Achslänge ab Plattenrückseite.
 """
 import math
 import build123d as bd
 from cad import model
 
 W, H, T = 300.0, 400.0, 2.0
-OD, WALL, L = 60.0, 2.0, 280.0
+ID, WALL, L = 201.0, 2.0, 280.0
+OD = ID + 2 * WALL  # 205 mm
 ANGLE = 45.0
 
 
