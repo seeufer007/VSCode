@@ -4,6 +4,7 @@
   bleibt 300 mm, der 45°-Schnitt ergibt eine ovale Fläche.
 - Die ovale Schnittfläche sitzt mittig auf der Plattenvorderseite (verschweisst).
 - Die Platte ist entlang der Rohrinnenkante oval ausgeschnitten.
+- Stutzen um 250 mm ins grosse Rohr verlängert.
 - Stutzen 100 mm (aussen Ø150, Wand 2) im Deckelloch, ab Deckelinnenseite nach aussen.
 - Unteres Rohrende mit 2-mm-Deckel verschlossen, Bohrung Ø150 mittig.
 """
@@ -17,6 +18,7 @@ OD = ID + 2 * WALL
 TUBE_LONG = 300.0          # Rohrlänge an der langen Seite
 ANGLE = 45.0
 CAP_HOLE = 150.0
+STUB_IN = 250.0           # Verlängerung des Stutzens ins grosse Rohr hinein
 STUB_L = 100.0             # Stutzen im Deckelloch: aussen Ø150, Wand 2 mm, 100 mm lang
 R = OD / 2
 AXIS_L = TUBE_LONG - R * math.tan(math.radians(ANGLE))  # Achslänge ab Ovalmitte
@@ -39,7 +41,8 @@ def platte_rohr_v2():
     deckel = placed(cyl(R, AXIS_L - WALL, AXIS_L) - cyl(CAP_HOLE / 2, AXIS_L - WALL, AXIS_L))
     # Stutzen: steckt bündig ab Deckelinnenseite im Loch und ragt nach aussen
     z0 = AXIS_L - WALL
-    stutzen = placed(cyl(CAP_HOLE / 2, z0, z0 + STUB_L) - cyl(CAP_HOLE / 2 - WALL, z0, z0 + STUB_L))
+    z_in = z0 - STUB_IN
+    stutzen = placed(cyl(CAP_HOLE / 2, z_in, z0 + STUB_L) - cyl(CAP_HOLE / 2 - WALL, z_in, z0 + STUB_L))
     platte = bd.Box(W, T, H) - bore
     part = platte + rohr + deckel + stutzen
     part.label = "platte_rohr_v2"
