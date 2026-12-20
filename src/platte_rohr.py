@@ -1,0 +1,39 @@
+"""Stahlplatte 300 x 400 x 2 mm mit 45°-Rohr, einseitig bündig abgeschnitten und verbunden.
+
+Annahmen: Rohr Ø60 x 2 mm, mittig; 280 mm = Achslänge ab Plattenrückseite.
+"""
+import math
+import build123d as bd
+from cad import model
+
+W, H, T = 300.0, 400.0, 2.0
+OD, WALL, L = 60.0, 2.0, 280.0
+ANGLE = 45.0
+
+
+def placed(solid):
+    # lokale +Z -> schräg nach vorn (+Y) und unten (-Z), 45°
+    return bd.Pos(0, -T / 2, 0) * bd.Rot(-(90 + ANGLE), 0, 0) * solid
+
+
+def tube_solid(r, extra=80.0):
+    return bd.Pos(0, 0, (L - extra) / 2) * bd.Cylinder(r, L + extra)
+
+
+@model
+def platte_rohr():
+    keep = bd.Pos(0, 500 - T / 2, 0) * bd.Box(1000, 1000, 1000)  # y >= Rückseite
+    outer = placed(tube_solid(OD / 2)) & keep
+    inner = placed(tube_solid(OD / 2 - WALL, 200)) 
+    plate = bd.Box(W, T, H) - outer
+    rohr = outer - inner
+    part = (plate + rohr) - inner
+    part.label = "platte_rohr"
+    part.color = "#8a9199"
+    bb = part.bounding_box()
+    assert abs(bb.size.X - W) < 0.01 and abs(bb.max.Z - H / 2) < 0.01
+    return part
+
+
+if __name__ == "__main__":
+    platte_rohr()
