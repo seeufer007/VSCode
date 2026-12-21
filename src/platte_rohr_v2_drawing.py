@@ -39,11 +39,11 @@ def rajz():
     part = platte_rohr_v2().shape
     sheet = Sheet(
         "A2", scale=0.2, title="LEMEZ 45°-OS CSŐVEL", part_number="PR-002",
-        material="ACÉL, MINDEN FALVASTAGSÁG 2 MM", revision="E",
+        material="ACÉL, MINDEN FALVASTAGSÁG 2 MM", revision="F",
         projection="FIRST ANGLE",
         notes=[
             "ÁLTALÁNOS TŰRÉSEK ISO 2768-m SZERINT, HA MÁSKÉNT NINCS MEGADVA.",
-            f"LEMEZ {W:.0f} x {H:.0f} x {T:.0f} MM, OVÁLIS KIVÁGÁS A CSŐ BELSŐ ÉLE MENTÉN.",
+            f"LEMEZ {W:.0f} x {H:.0f} x {T:.0f} MM, SARKOK R5 LEKEREKÍTVE, OVÁLIS KIVÁGÁS A CSŐ BELSŐ ÉLE MENTÉN.",
             f"{len(WALL_HOLES)} DB {WALL_HOLE_D:.0f} MM-ES FURAT A FALI RÖGZÍTÉSHEZ, "
             f"MINDKÉT SZÉLTŐL {WALL_HOLE_EDGE:.0f} MM-RE.",
             f"CSŐ KÜLSŐ {OD:.0f} / BELSŐ {ID:.0f} MM, FAL {WALL:.0f} MM, 45°-BAN VÁGVA, "
@@ -67,6 +67,7 @@ def rajz():
     front.dim((0, T / 2, H / 2), (0, T / 2, hi), orientation="v")
     # Bohrungen Wandbefestigung
     hx, hz = W / 2 - WALL_HOLE_EDGE, H / 2 - WALL_HOLE_EDGE
+    front.note("4× R5", (-W / 2 + 1.5, T / 2, H / 2 - 1.5), offset=(-25, 15))
     front.hole((hx, T / 2, hz), WALL_HOLE_D, thru=True, count=len(WALL_HOLES))
     front.dim((W / 2, T / 2, -H / 2), (hx, T / 2, -hz), orientation="h")
     front.dim((W / 2, T / 2, -H / 2), (hx, T / 2, -hz), orientation="v")

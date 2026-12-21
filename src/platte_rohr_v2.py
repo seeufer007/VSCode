@@ -6,6 +6,7 @@
 - Die Platte ist entlang der Rohrinnenkante oval ausgeschnitten.
 - Innenrohr innen parallel zur Platte 45° abgeschnitten, Schnitt 40 mm vor der Plattenvorderseite.
 - Stutzen 100 mm (innen Ø150, aussen Ø154, Wand 2) im Deckelloch, ab Deckelinnenseite nach aussen.
+- Plattenecken R5.
 - 4 Bohrungen Ø6 für Wandbefestigung, 20 mm von beiden Kanten.
 - Unteres Rohrende mit 2-mm-Deckel verschlossen, Bohrung Ø154 mittig.
 """
@@ -20,6 +21,7 @@ TUBE_LONG = 290.0          # Rohrlänge an der langen Seite
 ANGLE = 45.0
 CAP_HOLE = 154.0           # Deckelloch = Aussendurchmesser Innenrohr
 STUB_ID = CAP_HOLE - 2 * WALL  # Innenrohr innen 150 mm
+CORNER_R = 5.0            # Eckenradius Platte
 WALL_HOLE_D = 6.0          # 4 Bohrungen für Wandbefestigung
 WALL_HOLE_EDGE = 20.0      # Abstand Bohrungsmitte zu beiden Plattenkanten
 WALL_HOLES = [(sx * (W / 2 - WALL_HOLE_EDGE), sz * (H / 2 - WALL_HOLE_EDGE)) for sx in (-1, 1) for sz in (-1, 1)]
@@ -55,7 +57,7 @@ def platte_rohr_v2():
     z_in = Z_CUT - CAP_HOLE  # genug Vorlauf, dann parallel zur Platte abschneiden
     stutzen = placed(cyl(CAP_HOLE / 2, z_in, z0 + STUB_L) - cyl(CAP_HOLE / 2 - WALL, z_in, z0 + STUB_L))
     stutzen &= bd.Pos(0, 500 + T / 2 + STUB_GAP, 0) * bd.Box(1000, 1000, 1000)
-    platte = bd.Box(W, T, H) - bore
+    platte = bd.extrude(bd.Plane.XZ * bd.RectangleRounded(W, H, CORNER_R), amount=T / 2, both=True) - bore
     for hx, hz in WALL_HOLES:
         platte -= bd.Pos(hx, 0, hz) * bd.Rot(90, 0, 0) * bd.Cylinder(WALL_HOLE_D / 2, T * 2)
     part = platte + rohr + deckel + stutzen

@@ -6,7 +6,7 @@ Rohr-Abwicklungen auf dem mittleren Durchmesser (Blechmitte), ohne Schweissnaht-
 import math
 import build123d as bd
 from cad import model
-from platte_rohr_v2 import platte_rohr_v2, WALL_HOLES, WALL_HOLE_D, W, H, ID, OD, WALL, AXIS_L, CAP_HOLE, STUB_AXIS_LEN, STUB_RM
+from platte_rohr_v2 import platte_rohr_v2, CORNER_R, WALL_HOLES, WALL_HOLE_D, W, H, ID, OD, WALL, AXIS_L, CAP_HOLE, STUB_AXIS_LEN, STUB_RM
 
 GAP = 60.0          # Abstand zwischen den Teilen
 TXT = 14.0          # Schrifthöhe Beschriftung
@@ -19,7 +19,7 @@ def label(text, x, y):
 def platte():
     a = ID / 2                       # halbe Breite des Ovals
     b = (ID / 2) / math.sin(math.radians(45))  # halbe Höhe (45°-Schnitt)
-    f = bd.Rectangle(W, H) - bd.Ellipse(a, b)
+    f = bd.RectangleRounded(W, H, CORNER_R) - bd.Ellipse(a, b)
     for hx, hz in WALL_HOLES:
         f -= bd.Pos(hx, hz) * bd.Circle(WALL_HOLE_D / 2)
     return f
@@ -57,7 +57,7 @@ def zuschnitte():
     x = 0.0
     # 1 Platte
     p = bd.Pos(x + W / 2, H / 2) * platte()
-    cut.append(p); notes.append(label(f"1  LEMEZ {W:.0f}x{H:.0f} t={WALL:.0f}, 4x D{WALL_HOLE_D:.0f}  1 DB", x, H + 20))
+    cut.append(p); notes.append(label(f"1  LEMEZ {W:.0f}x{H:.0f} t={WALL:.0f}, SAROK R{CORNER_R:.0f}, 4x D{WALL_HOLE_D:.0f}  1 DB", x, H + 20))
     x += W + GAP
     # 2 Deckel
     d = bd.Pos(x + OD / 2, OD / 2) * deckel()
