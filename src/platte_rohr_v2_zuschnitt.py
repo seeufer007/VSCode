@@ -6,7 +6,7 @@ Rohr-Abwicklungen auf dem mittleren Durchmesser (Blechmitte), ohne Schweissnaht-
 import math
 import build123d as bd
 from cad import model
-from platte_rohr_v2 import platte_rohr_v2, WALL_HOLES, WALL_HOLE_D, W, H, ID, OD, WALL, AXIS_L, CAP_HOLE, STUB_IN, STUB_L
+from platte_rohr_v2 import platte_rohr_v2, WALL_HOLES, WALL_HOLE_D, W, H, ID, OD, WALL, AXIS_L, CAP_HOLE, STUB_AXIS_LEN, STUB_RM
 
 GAP = 60.0          # Abstand zwischen den Teilen
 TXT = 14.0          # Schrifthöhe Beschriftung
@@ -41,10 +41,14 @@ def abwicklung_rohr(n=72):
     return bd.Face(outline), c
 
 
-def abwicklung_innenrohr():
-    rm = (CAP_HOLE - WALL) / 2
+def abwicklung_innenrohr(n=72):
+    rm = STUB_RM
     c = 2 * math.pi * rm
-    return bd.Rectangle(c, STUB_IN + STUB_L, align=bd.Align.MIN), c
+    # Mantellinie: Länge ab äusserem Ende bis 45°-Schnitt = STUB_AXIS_LEN + rm*cos(theta)
+    pts = [(c * i / n, STUB_AXIS_LEN + rm * math.cos(2 * math.pi * i / n)) for i in range(n + 1)]
+    outline = bd.Wire([bd.Line((0, 0), (c, 0)), bd.Line((c, 0), pts[-1]),
+                       bd.Spline(*reversed(pts)), bd.Line(pts[0], (0, 0))])
+    return bd.Face(outline), c
 
 
 @model
@@ -67,7 +71,7 @@ def zuschnitte():
     # 4 Innenrohr-Abwicklung
     r, c2 = abwicklung_innenrohr()
     cut.append(bd.Pos(x, 0) * r)
-    notes.append(label(f"4  BELSŐ CSŐ D{CAP_HOLE:.0f}x{WALL:.0f} TERÍTÉK {c2:.1f}x{STUB_IN + STUB_L:.0f}  1 DB", x, STUB_IN + STUB_L + 20))
+    notes.append(label(f"4  BELSŐ CSŐ D{CAP_HOLE:.0f}x{WALL:.0f} TERÍTÉK {c2:.1f} (KÖZÉPVONAL), 45°  1 DB", x, STUB_AXIS_LEN + STUB_RM + 20))
     out = bd.Compound(cut, label="CUT")
     txt = bd.Compound(notes, label="NOTE")
     return bd.Compound(children=[out, txt], label="zuschnitte")

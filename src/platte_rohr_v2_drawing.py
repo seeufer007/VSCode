@@ -4,7 +4,7 @@ import re
 from ezdxf.layouts.layout import BaseLayout
 from cad.eng_drawing import Sheet, eng_drawing
 from platte_rohr_v2 import (WALL_HOLES, platte_rohr_v2, W, H, T, ID, OD, WALL, AXIS_L,
-                            CAP_HOLE, STUB_IN, STUB_L, TUBE_LONG,
+                            CAP_HOLE, STUB_L, STUB_GAP, STUB_LONG, STUB_SHORT, TUBE_LONG,
                             WALL_HOLE_D, WALL_HOLE_EDGE)
 
 S = math.sqrt(0.5)
@@ -39,7 +39,7 @@ def rajz():
     part = platte_rohr_v2().shape
     sheet = Sheet(
         "A2", scale=0.2, title="LEMEZ 45°-OS CSŐVEL", part_number="PR-002",
-        material="ACÉL, MINDEN FALVASTAGSÁG 2 MM", revision="C",
+        material="ACÉL, MINDEN FALVASTAGSÁG 2 MM", revision="D",
         projection="FIRST ANGLE",
         notes=[
             "ÁLTALÁNOS TŰRÉSEK ISO 2768-m SZERINT, HA MÁSKÉNT NINCS MEGADVA.",
@@ -50,9 +50,10 @@ def rajz():
             f"HOSSZÚ OLDAL {TUBE_LONG:.0f} MM, RÖVID OLDAL {TUBE_LONG - 2 * R:.0f} MM.",
             "A VÁGOTT FELÜLET KÖZÉPEN A LEMEZEN, KÖRBEHEGESZTVE.",
             f"A CSŐVÉG {WALL:.0f} MM-ES FEDÉLLEL LEZÁRVA, KÖZÉPEN {CAP_HOLE:.0f} MM-ES FURAT.",
-            f"BELSŐ CSŐ KÜLSŐ {CAP_HOLE:.0f} / BELSŐ {CAP_HOLE - 2 * WALL:.0f} MM, HOSSZ "
-            f"{STUB_IN + STUB_L:.0f} MM ({STUB_IN:.0f} BELÜL, {STUB_L - WALL:.0f} KÍVÜL A FEDÉLTŐL), "
-            "A FEDÉLHEZ HEGESZTVE.",
+            f"BELSŐ CSŐ KÜLSŐ {CAP_HOLE:.0f} / BELSŐ {CAP_HOLE - 2 * WALL:.0f} MM, BELÜL 45°-BAN "
+            f"A LEMEZZEL PÁRHUZAMOSAN VÁGVA, {STUB_GAP:.0f} MM-RE A LEMEZ ELŐLAPJÁTÓL; "
+            f"HOSSZÚ OLDAL {STUB_LONG:.1f} MM, RÖVID OLDAL {STUB_SHORT:.1f} MM; "
+            f"{STUB_L - WALL:.0f} MM KILÓG A FEDÉLBŐL, A FEDÉLHEZ HEGESZTVE.",
         ],
     )
     top, front, right, iso = sheet.three_views(part, iso=True)
@@ -72,7 +73,8 @@ def rajz():
     # Seitenansicht: 45°, Ausladung, Lage Rohrende
     right.angle(ax(-R, R), (0, T / 2, R / S - 80), ax(100, R), offset=30)
     right.dim((0, T / 2, -H / 2), ax(AXIS_L + STUB_L - WALL, CAP_HOLE / 2), orientation="h")
-    right.dim((0, -T / 2, -H / 2), ax(AXIS_L + STUB_L - WALL, -CAP_HOLE / 2), orientation="v")
+    _cut = ax(STUB_GAP / S + CAP_HOLE / 2, -CAP_HOLE / 2)  # Unterkante 45°-Schnitt Innenrohr
+    right.dim((0, T / 2, _cut[2]), _cut, orientation="h", offset=-60)
     right.note(f"CSŐ {OD:.0f}x{WALL:.0f}", ax(AXIS_L / 2 - R, R))
     right.note(f"BELSŐ CSŐ ⌀{CAP_HOLE:.0f}x{WALL:.0f}, BELSŐ ⌀{CAP_HOLE - 2 * WALL:.0f}", ax(AXIS_L + 60, -CAP_HOLE / 2), offset=(-45, -30))
     return sheet
