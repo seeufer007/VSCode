@@ -1,10 +1,10 @@
 """Neues Konzept: Platte 300 x 400 x 2 mm, Rohr 300 mm mit 45°-Schnitt oben.
 
-- Rohr innen Ø201, Wand 2 mm (aussen Ø205), aus 300 mm Rohr: die lange Seite
+- Rohr innen Ø224, Wand 2 mm (aussen Ø228), aus 290 mm Rohr: die lange Seite
   bleibt 300 mm, der 45°-Schnitt ergibt eine ovale Fläche.
 - Die ovale Schnittfläche sitzt mittig auf der Plattenvorderseite (verschweisst).
 - Die Platte ist entlang der Rohrinnenkante oval ausgeschnitten.
-- Innenrohr innen parallel zur Platte 45° abgeschnitten, Schnitt 50 mm vor der Plattenvorderseite.
+- Innenrohr innen parallel zur Platte 45° abgeschnitten, Schnitt 40 mm vor der Plattenvorderseite.
 - Stutzen 100 mm (innen Ø150, aussen Ø154, Wand 2) im Deckelloch, ab Deckelinnenseite nach aussen.
 - 4 Bohrungen Ø6 für Wandbefestigung, 20 mm von beiden Kanten.
 - Unteres Rohrende mit 2-mm-Deckel verschlossen, Bohrung Ø154 mittig.
@@ -14,16 +14,16 @@ import build123d as bd
 from cad import model
 
 W, H, T = 300.0, 400.0, 2.0
-ID, WALL = 201.0, 2.0
+ID, WALL = 224.0, 2.0
 OD = ID + 2 * WALL
-TUBE_LONG = 300.0          # Rohrlänge an der langen Seite
+TUBE_LONG = 290.0          # Rohrlänge an der langen Seite
 ANGLE = 45.0
 CAP_HOLE = 154.0           # Deckelloch = Aussendurchmesser Innenrohr
 STUB_ID = CAP_HOLE - 2 * WALL  # Innenrohr innen 150 mm
 WALL_HOLE_D = 6.0          # 4 Bohrungen für Wandbefestigung
 WALL_HOLE_EDGE = 20.0      # Abstand Bohrungsmitte zu beiden Plattenkanten
 WALL_HOLES = [(sx * (W / 2 - WALL_HOLE_EDGE), sz * (H / 2 - WALL_HOLE_EDGE)) for sx in (-1, 1) for sz in (-1, 1)]
-STUB_GAP = 50.0           # 45°-Schnitt Innenrohr: Abstand zur Plattenvorderseite
+STUB_GAP = 40.0           # 45°-Schnitt Innenrohr: Abstand zur Plattenvorderseite
 STUB_L = 100.0             # Stutzen im Deckelloch: aussen Ø150, Wand 2 mm, 100 mm lang
 R = OD / 2
 AXIS_L = TUBE_LONG - R * math.tan(math.radians(ANGLE))  # Achslänge ab Ovalmitte

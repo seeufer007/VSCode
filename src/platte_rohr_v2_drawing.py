@@ -39,7 +39,7 @@ def rajz():
     part = platte_rohr_v2().shape
     sheet = Sheet(
         "A2", scale=0.2, title="LEMEZ 45°-OS CSŐVEL", part_number="PR-002",
-        material="ACÉL, MINDEN FALVASTAGSÁG 2 MM", revision="D",
+        material="ACÉL, MINDEN FALVASTAGSÁG 2 MM", revision="E",
         projection="FIRST ANGLE",
         notes=[
             "ÁLTALÁNOS TŰRÉSEK ISO 2768-m SZERINT, HA MÁSKÉNT NINCS MEGADVA.",
