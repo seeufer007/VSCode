@@ -6,7 +6,7 @@
 - Die Platte ist entlang der Rohrinnenkante oval ausgeschnitten.
 - Innenrohr innen parallel zur Platte 45° abgeschnitten, Schnitt 40 mm vor der Plattenvorderseite.
 - Stutzen 100 mm (innen Ø150, aussen Ø154, Wand 2) im Deckelloch, ab Deckelinnenseite nach aussen.
-- Plattenecken R5.
+- Plattenecken R20 (konzentrisch zu den Bohrungen).
 - 4 Bohrungen Ø6 für Wandbefestigung, 20 mm von beiden Kanten.
 - Unteres Rohrende mit 2-mm-Deckel verschlossen, Bohrung Ø154 mittig.
 """
@@ -21,7 +21,7 @@ TUBE_LONG = 290.0          # Rohrlänge an der langen Seite
 ANGLE = 45.0
 CAP_HOLE = 154.0           # Deckelloch = Aussendurchmesser Innenrohr
 STUB_ID = CAP_HOLE - 2 * WALL  # Innenrohr innen 150 mm
-CORNER_R = 5.0            # Eckenradius Platte
+CORNER_R = 20.0           # Eckenradius Platte, konzentrisch zu den Bohrungen
 WALL_HOLE_D = 6.0          # 4 Bohrungen für Wandbefestigung
 WALL_HOLE_EDGE = 20.0      # Abstand Bohrungsmitte zu beiden Plattenkanten
 WALL_HOLES = [(sx * (W / 2 - WALL_HOLE_EDGE), sz * (H / 2 - WALL_HOLE_EDGE)) for sx in (-1, 1) for sz in (-1, 1)]
