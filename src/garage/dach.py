@@ -76,7 +76,7 @@ for i, t in enumerate(["Segel unten mit Tropfkante über Rinne,", "oben in Keder
     txt(t, DX+100, DY-950-i*180, 100)
 
 # ---------- Notizen ----------
-notes = ["KONZEPT SEGELDACH – GARAGE CSOPAK (REV B: SHEDDACH IN BALKENHÖHE)",
+notes = ["KONZEPT SEGELDACH – GARAGE CSOPAK – FINAL (SHEDDACH IN BALKENHÖHE)",
  "Dach liegt vollständig im Dachrahmen (+2000 bis +2400), keine Masten über dem Rahmen.",
  "3 Segmente in Längsrichtung West–Ost (5094 x 1595 / 1850 / 1595), Querneigung nach Norden, 90° zur Rev A gedreht.",
  f"Segel oben +{Z_HI} an Firstträger 60x100 (bzw. Südbalken), unten +{Z_LO} über Kehlrinne – Neigung 13.5–15.7 % (≈ 7.7–8.9°).",
