@@ -1,11 +1,12 @@
-"""3D-Modell Garage Csopak mit Segeldach (vereinfacht, aus Bestands-DXF + Konzept Segeldach)."""
+"""3D-Modell Garage Csopak, Segeldach als Sheddach in Balkenhöhe, Kehlrinnen nach Osten."""
 import math
 import build123d as bd
 from cad import model
 
 L, B, TOP, RISE = 5550.0, 6000.0, 2400.0, 850.0
 POSTS = [(0, 55), (2604, 55), (5294, 55), (0, 5745), (2604, 5745), (5294, 5745), (5294, 2897)]
-SEG_Y = [0.0, 2000.0, 4000.0, 6000.0]
+Z_HI, Z_LO = 2400.0, 2150.0          # Segel oben / unten innerhalb Balkenhöhe
+SHED = [(255.0, 1850.0), (2000.0, 3850.0), (4000.0, 5595.0)]  # (Firstkante y, Kehle y)
 
 
 def box(x0, y0, z0, x1, y1, z1, color):
@@ -53,18 +54,20 @@ def garage_csopak():
             out.append(box(x + 20, y0, z, x + 80, y1, z + 70, wood))
         return out
     parts += wall_y(255, 2897, 5344) + wall_y(3103, 5745, 5344)
-    # Segeldach: Masten West, Sparren, 3 Segel
-    for y in SEG_Y:
-        yc = min(max(y, 50), B - 50)
-        parts.append(box(50, yc - 50, TOP, 150, yc + 50, TOP + RISE, steel))
-        parts.append(sloped(yc - 30, yc + 30, 100, steel, dz=-100))
-    for y0, y1 in zip(SEG_Y, SEG_Y[1:]):
-        parts.append(sloped(y0 + 40, y1 - 40, 3, sail, dz=5))
-    # Rinne + Fallrohre Ost
-    parts.append(box(L, 0, TOP - 200, L + 180, B, TOP - 185, gut))
-    parts.append(box(L + 165, 0, TOP - 200, L + 180, B, TOP - 60, gut))
-    for y in (150, 3000, 5850):
-        fr = bd.Pos(L + 90, y, (TOP - 200 - 127) / 2 - 127 / 2 + 63) * bd.Cylinder(40, TOP - 200 + 127)
+    # Segeldach in Balkenhöhe (+2000..+2400), Sheddach: 3 Segmente W-O, Querneigung, Kehlrinnen nach Osten
+    for y_hi, y_lo in SHED:
+        run = y_lo - y_hi
+        drop = Z_HI - Z_LO
+        ln = math.hypot(run, drop)
+        ang = math.degrees(math.atan2(drop, run))
+        sg = bd.Pos((200 + 5294) / 2, (y_hi + y_lo) / 2, (Z_HI + Z_LO) / 2 + 2) * bd.Rot(-ang, 0, 0) * bd.Box(5294 - 200, ln, 3)
+        sg.color = sail
+        parts.append(sg)
+        if y_hi > 300:
+            parts.append(box(200, y_hi - 30, Z_HI - 100, 5294, y_hi + 30, Z_HI, steel))   # Firstträger 60x100
+        parts.append(box(200, y_lo, Z_LO - 120, L + 120, y_lo + 150, Z_LO - 105, gut))    # Kehlrinne Boden
+        parts.append(box(200, y_lo + 135, Z_LO - 120, L + 120, y_lo + 150, Z_LO + 10, gut))
+        fr = bd.Pos(L + 60, y_lo + 75, (Z_LO - 120 - 127) / 2) * bd.Cylinder(40, Z_LO - 120 + 127)
         fr.color = gut
         parts.append(fr)
     c = bd.Compound(children=parts, label="garage_csopak")

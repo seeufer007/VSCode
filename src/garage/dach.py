@@ -23,70 +23,67 @@ def arrow(x0, y0, x1, y1, lay="ENTWAESSERUNG", ox=0, oy=0):
     ln((x0, y0), (x1, y1), lay, ox, oy); a = math.atan2(y1-y0, x1-x0)
     for s in (+1, -1): ln((x1, y1), (x1-180*math.cos(a+s*0.4), y1-180*math.sin(a+s*0.4)), lay, ox, oy)
 
+Z_HI, Z_LO = 2400, 2150
+SHED = [(255, 1850), (2000, 3850), (4000, 5595)]
 # ---------- 1 Dachaufsicht ----------
 rect(0, 0, L, B, "BESTAND")
+rect(0, 55, 5494, 5945, "BESTAND"); rect(200, 255, 5294, 5745, "BESTAND")
 for x in (0, 2604, 5294):
     for y in (55, 5745): rect(x, y, x+200, y+200, "BESTAND")
-rect(5294, 2897, 5494, 3103, "BESTAND")
-for k in range(N):
-    y0, y1 = k*SEG+40, (k+1)*SEG-40
-    poly([(100, y0), (L, y0), (L, y1), (100, y1)], "SEGEL")
-    for x in range(800, L-500, 1500): arrow(x, (y0+y1)/2, x+900, (y0+y1)/2)
-    txt(f"SEGMENT {k+1}", 1400, (y0+y1)/2+300, 140)
-for k in range(N+1):                      # Sparren / Segelränder + Masten West
-    y = min(max(k*SEG, 50), B-50)
-    ln((100, y), (L, y), "TRAGWERK")
-    rect(0, y-50, 200, y+50, "TRAGWERK")
-rect(L, 0, L+180, B, "ENTWAESSERUNG")      # Rinne Ost
-for y in (150, 3000, 5850):
-    m.add_circle((L+90, y), 50, dxfattribs={"layer": "ENTWAESSERUNG"})
-txt("RINNE", L+400, B/2+800, 130, 90)
-txt("FALLROHR DN80", L+700, 3000, 110, 90)
-dim((0, 0), (L, 0), (0, -450)); dim((L, 0), (L+180, 0), (0, -450))
-for k in range(N): dim((0, k*SEG), (0, (k+1)*SEG), (-500, 0), 90)
-dim((0, 0), (0, B), (-900, 0), 90)
-txt("DACHAUFSICHT – SEGELDACH, 3 SEGMENTE", L/2, -1150, 200)
-txt("GEFÄLLE → OST (HINTERE WAND)", L/2, B+300, 150)
+for k, (yh, yl) in enumerate(SHED):
+    rect(200, yh, 5294, yl, "SEGEL")
+    for x in (900, 2600, 4300): arrow(x, yh+300, x, yl-200)
+    txt(f"SEGMENT {k+1}", 1700, (yh+yl)/2, 140)
+    rect(200, yl, L+120, yl+150, "ENTWAESSERUNG")
+    for x in range(1200, 5200, 1400): arrow(x, yl+75, x+700, yl+75)
+    m.add_circle((L+60, yl+75), 45, dxfattribs={"layer": "ENTWAESSERUNG"})
+    if yh > 300: rect(200, yh-30, 5294, yh+30, "TRAGWERK")
+    dim((0, yh), (0, yl), (-500, 0), 90); dim((0, yl), (0, yl+150), (-500, 0), 90)
+txt("KEHLRINNE → OST", 3800, SHED[0][1]+400, 110)
+txt("FALLROHRE DN80", L+500, 3000, 110, 90)
+dim((0, 0), (L, 0), (0, -450)); dim((0, 0), (0, B), (-1000, 0), 90)
+txt("DACHAUFSICHT – SHEDDACH IN BALKENHÖHE, 3 SEGMENTE", L/2, -1150, 200)
 
-# ---------- 2 Ansicht Süd (Schnitt) ----------
+# ---------- 2 Schnitt West (Blick nach Osten): y horizontal, z vertikal ----------
 OX, OY = 8200, 1000
-rect(0, -911, L, -127, "BESTAND", OX, OY); rect(0, -127, L, 0, "BESTAND", OX, OY)
-for x in (0, 2604, 5294): rect(x, 0, x+200, 2000, "BESTAND", OX, OY)
-rect(0, 2000, L, TOP, "BESTAND", OX, OY)
-rect(50, TOP, 150, TOP+RISE, "TRAGWERK", OX, OY)                       # Mast West
-ln((100, TOP+RISE), (L, TOP), "TRAGWERK", OX, OY)                       # Sparren
-ln((100, TOP+RISE+30), (L+60, TOP-9+30), "SEGEL", OX, OY)               # Segel
-poly([(L, TOP-60), (L, TOP-200), (L+180, TOP-200), (L+180, TOP-60)], "ENTWAESSERUNG", OX, OY, close=False)
-rect(L+40, -127, L+140, TOP-200, "ENTWAESSERUNG", OX, OY)              # Fallrohr
-for k in range(1, 4):
-    x = k*L/4; arrow(x-500, TOP+RISE*(1-(x-500)/L)+250, x+500, TOP+RISE*(1-(x+500)/L)+250, ox=OX, oy=OY)
-dim((0, TOP), (0, TOP+RISE), (-400, 0), 90, OX, OY)
-dim((L, -911), (L, TOP), (L+700, 0), 90, OX, OY)
-dim((0, -911), (0, TOP+RISE), (-900, 0), 90, OX, OY)
-dim((0, TOP+RISE), (L, TOP+RISE), (0, TOP+RISE+500), 0, OX, OY)
-txt(f"GEFÄLLE {RISE} / {L} = {slope*100:.1f} % (≈ {math.degrees(math.atan(slope)):.1f}°)", OX+L/2, OY+TOP+RISE+1050, 150)
-txt("ANSICHT SÜD – SCHNITT DURCH SEGMENT", OX+L/2, OY-1400, 200)
-txt("WEST (EINFAHRT)", OX+600, OY-600, 120); txt("OST (HINTERE WAND)", OX+L-800, OY-600, 120)
+rect(0, -911, B, -127, "BESTAND", OX, OY); rect(0, -127, B, 0, "BESTAND", OX, OY)
+for y in (55, 5745): rect(y, 0, y+200, 2000, "BESTAND", OX, OY)
+rect(55, 2000, 5945, TOP, "BESTAND", OX, OY)
+for yh, yl in SHED:
+    ln((yh, Z_HI), (yl+40, Z_LO-6), "SEGEL", OX, OY)
+    poly([(yl, Z_LO+10), (yl, Z_LO-120), (yl+150, Z_LO-120), (yl+150, Z_LO+10)], "ENTWAESSERUNG", OX, OY, close=False)
+    if yh > 300: rect(yh-30, Z_HI-100, yh+30, Z_HI, "TRAGWERK", OX, OY)
+    arrow((yh+yl)/2-500, Z_HI-(((yh+yl)/2-500-yh)/(yl-yh))*(Z_HI-Z_LO)+200, (yh+yl)/2+500, Z_HI-(((yh+yl)/2+500-yh)/(yl-yh))*(Z_HI-Z_LO)+200, ox=OX, oy=OY)
+yh, yl = SHED[1]
+dim((yh, Z_HI), (yl, Z_HI), (0, Z_HI+350), 0, OX, OY)
+dim((yl, Z_HI), (yl+150, Z_HI), (0, Z_HI+350), 0, OX, OY)
+dim((B, Z_LO), (B, Z_HI), (B+400, 0), 90, OX, OY)
+dim((B, 2000), (B, Z_LO), (B+400, 0), 90, OX, OY)
+dim((B, -911), (B, 2000), (B+400, 0), 90, OX, OY)
+sl = (Z_HI-Z_LO)/(yl-yh)
+txt(f"QUERNEIGUNG {Z_HI-Z_LO} / {yl-yh} = {sl*100:.1f} % (≈ {math.degrees(math.atan(sl)):.1f}°)", OX+B/2, OY+Z_HI+900, 150)
+txt("SCHNITT QUER (BLICK NACH OST)", OX+B/2, OY-1400, 200)
+txt("SÜD", OX+300, OY-600, 120); txt("NORD", OX+B-300, OY-600, 120)
 
-# ---------- Detail Rinne ----------
-DX, DY = 16200, 3400
-poly([(0, 0), (0, -150), (180, -150), (180, 60)], "ENTWAESSERUNG", DX, DY, close=False)
-rect(-400, -400, 0, 0, "BESTAND", DX, DY)
-ln((-900, 140), (40, -15), "SEGEL", DX, DY)
-txt("DETAIL RINNE OST (M ca. 1:10)", DX, DY-900, 140)
-for i, t in enumerate(["Segel mit Kederrand, endet 40 mm", "über Rinne (Tropfkante)", "Rinne Alu/Stahl verz. 180x150,", "Gefälle ≥ 3 mm/m zu Fallrohren"]):
-    txt(t, DX, DY-1150-i*180, 100)
+# ---------- Detail Kehlrinne ----------
+DX, DY = 16600, 3200
+poly([(0, 60), (0, -120), (150, -120), (150, 130)], "ENTWAESSERUNG", DX, DY, close=False)
+ln((-700, 60+700*0.157), (40, -6), "SEGEL", DX, DY)
+rect(120, 130, 180, 230, "TRAGWERK", DX, DY)
+ln((150, 230), (900, 230+0), "SEGEL", DX, DY)
+txt("DETAIL KEHLRINNE (ca. 1:10)", DX+100, DY-700, 140)
+for i, t in enumerate(["Segel unten mit Tropfkante über Rinne,", "oben in Kederschiene am Firstträger.", "Rinne 150 x 120, Gefälle 1 % nach Ost,", "Auslauf durch Ostbalken in Fallrohr."]):
+    txt(t, DX+100, DY-950-i*180, 100)
 
 # ---------- Notizen ----------
-notes = ["KONZEPT SEGELDACH – GARAGE CSOPAK",
- f"Segeldach aus {N} Segmenten je {SEG:.0f} mm breit, Länge ca. {math.hypot(L, RISE):.0f} mm (in Gefällerichtung).",
- f"Wasserlauf West → Ost zur hinteren Wand: Masten West +{RISE} mm über OK Rahmen (+{TOP+RISE}), Ost auf OK Rahmen +{TOP}.",
- f"Gefälle {slope*100:.1f} % (≈ {math.degrees(math.atan(slope)):.1f}°) – Empfehlung für Segel mind. 15 %, sonst Wassersackbildung.",
- "Sparren/Segelränder: 4 Stk. Stahlrohr 100x60 (Achsen y = 0 / 2000 / 4000 / 6000), auf Masten 100x100 West und Rahmen Ost.",
- "Segmente: PVC-beschichtetes Polyestergewebe (wasserdicht), Kederränder in Kederschienen an den Sparren, Stösse überlappend/abgedeckt.",
- "Entwässerung: durchgehende Rinne an Ostseite, 3 Fallrohre DN80 (y ≈ 150 / 3000 / 5850), Anschluss an Versickerung/Kanal.",
- "Mittelmasten West (y = 2000 / 4000) belasten Querträger West – Statik prüfen (Wind-/Schneelast!).",
+notes = ["KONZEPT SEGELDACH – GARAGE CSOPAK (REV B: SHEDDACH IN BALKENHÖHE)",
+ "Dach liegt vollständig im Dachrahmen (+2000 bis +2400), keine Masten über dem Rahmen.",
+ "3 Segmente in Längsrichtung West–Ost (5094 x 1595 / 1850 / 1595), Querneigung nach Norden, 90° zur Rev A gedreht.",
+ f"Segel oben +{Z_HI} an Firstträger 60x100 (bzw. Südbalken), unten +{Z_LO} über Kehlrinne – Neigung 13.5–15.7 % (≈ 7.7–8.9°).",
+ "Wasserführung: jede Kehlrinne (150 x 120) mit 1 % Gefälle nach Ost, Auslauf durch Ostbalken, 3 Fallrohre DN80 an der hinteren Wand.",
+ "Segel: PVC-beschichtetes Polyestergewebe, Kederränder, ringsum in Kederschienen gespannt.",
+ "Firstträger y = 2000 / 4000 spannen 5094 mm zwischen West- und Ostbalken – Statik prüfen (Wind/Schnee).",
  "Konzeptskizze – Masse, Querschnitte und Befestigung vor Ausführung durch Fachplaner prüfen."]
 for k, n in enumerate(notes): m.add_text(n, height=170 if k == 0 else 120, dxfattribs={"layer": "TEXT"}).set_placement((-1200, -2000-k*230))
-rect(-1800, -4400, 18200, 7600, "RAHMEN")
+rect(-1800, -4400, 18600, 7600, "RAHMEN")
 doc.saveas(sys.argv[1])
